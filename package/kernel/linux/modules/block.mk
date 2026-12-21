@@ -235,7 +235,6 @@ define KernelPackage/dm
 	CONFIG_DM_MQ_DEFAULT=n \
 	CONFIG_DM_MULTIPATH=n \
 	CONFIG_DM_ZERO=n \
-	CONFIG_DM_SNAPSHOT=n \
 	CONFIG_DM_LOG_USERSPACE=n \
 	CONFIG_MD=y \
 	CONFIG_BLK_DEV_DM=y \
@@ -261,6 +260,38 @@ define KernelPackage/dm/install
 endef
 
 $(eval $(call KernelPackage,dm))
+
+define KernelPackage/dm-snapshot
+  SUBMENU:=$(BLOCK_MENU)
+  TITLE:=Device Mapper snapshot target
+  DEPENDS:=+kmod-dm
+  KCONFIG:= \
+	CONFIG_DM_BUFIO \
+	CONFIG_DM_SNAPSHOT
+  FILES:= \
+	$(LINUX_DIR)/drivers/md/dm-bufio.ko \
+	$(LINUX_DIR)/drivers/md/dm-snapshot.ko
+  AUTOLOAD:=$(call AutoLoad,31,dm-bufio dm-snapshot)
+endef
+
+$(eval $(call KernelPackage,dm-snapshot))
+
+define KernelPackage/dm-thin-pool
+  SUBMENU:=$(BLOCK_MENU)
+  TITLE:=Device Mapper thin provisioning target
+  DEPENDS:=+kmod-dm +kmod-dm-snapshot +kmod-lib-crc32c
+  KCONFIG:= \
+	CONFIG_DM_PERSISTENT_DATA \
+	CONFIG_DM_BIO_PRISON \
+	CONFIG_DM_THIN_PROVISIONING
+  FILES:= \
+	$(LINUX_DIR)/drivers/md/persistent-data/dm-persistent-data.ko \
+	$(LINUX_DIR)/drivers/md/dm-bio-prison.ko \
+	$(LINUX_DIR)/drivers/md/dm-thin-pool.ko
+  AUTOLOAD:=$(call AutoLoad,31,dm-persistent-data dm-bio-prison dm-thin-pool)
+endef
+
+$(eval $(call KernelPackage,dm-thin-pool))
 
 define KernelPackage/dm-raid
   SUBMENU:=$(BLOCK_MENU)
