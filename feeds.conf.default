@@ -1,4 +1,7 @@
-src-git packages https://github.com/jjm2473/packages.git;istoreos-25.12
+# lighthost must be listed before packages: feeds install -a first-wins, and its
+# qemu/lxc/fuse3/lvm2/coreutils/libtpms/swtpm recipes must override the standard feed.
+src-git lighthost https://github.com/istoreos/lighthost-packages.git;main
+src-git packages https://github.com/istoreos/istorework-packages.git;lighthost-25.12
 src-git luci https://github.com/jjm2473/luci.git;istoreos-25.12
 src-git routing https://github.com/openwrt/routing.git;openwrt-25.12
 src-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12
